@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asseco Poland Wyniki</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/d3.min.js"></script>
+<script>
+// Zgodność z szablonem zakładki finansowej (pisany pod API dash.*): dane z /api/finanse.
+window.__DATA = { kwartaly: [], biznesradar: [] };
+window.dash = (function () {
+  const calcs = {}, draws = {};
+  const api = {
+    colors: ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'],
+    data(id) {
+      if (calcs[id]) {
+        const c = calcs[id];
+        if (c.v === undefined) c.v = c.fn(...c.inputs.map((i) => api.data(i).data));
+        return { status: 'ok', data: c.v };
+      }
+      return { status: 'ok', data: window.__DATA[id] || [] };
+    },
+    calc(id, o) { calcs[id] = o; },
+    draw(name, fn) {
+      if (fn) { draws[name] = fn; return; }
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+    },
+    runAll() { Object.values(calcs).forEach((c) => { c.v = undefined; }); Object.keys(draws).forEach((n) => api.draw(n)); },
+    onData(fn) { fn(); },
+  };
+  return api;
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+  <nav class="tabs" role="tablist" aria-label="Widok">
+    <button type="button" role="tab" id="tab-finanse" aria-controls="panel-finanse" aria-selected="true">Wyniki finansowe</button>
+    <button type="button" role="tab" id="tab-notowania" aria-controls="panel-notowania" aria-selected="false">Notowania</button>
+    <button type="button" role="tab" id="tab-wiadomosci" aria-controls="panel-wiadomosci" aria-selected="false">Wiadomości i komunikaty</button>
+    <button type="button" role="tab" id="tab-moje" aria-controls="panel-moje" aria-selected="false">Moje notatki i ulubione</button>
+    <button type="button" class="btn zamknij" id="zamknij-app" title="Zatrzymuje aplikację działającą w tle">Zamknij aplikację</button>
+  </nav>
+  <div class="koniec" id="koniec" hidden>
+    <h1 class="as-title">Aplikacja została zamknięta</h1>
+    <p>Twoje notatki i ulubione są zapisane w bazie. Możesz zamknąć tę kartę przeglądarki. Aby wrócić, kliknij dwukrotnie skrót „Asseco Poland - aplikacja” na pulpicie.</p>
+  </div>
+
+  <section id="panel-finanse" role="tabpanel" aria-labelledby="tab-finanse">
+<!--FINANSE-->
+  </section>
+
+  <section id="panel-notowania" role="tabpanel" aria-labelledby="tab-notowania" hidden>
+    <div class="nt">
+      <header class="nt-head">
+        <div>
+          <span class="as-eyebrow">Asseco Poland S.A. · GPW: ACP · notowania dzienne</span>
+          <h1 class="as-title">Notowania Asseco i indeksów GPW</h1>
+        </div>
+        <div class="nt-status">
+          <span id="nt-status-txt">Wczytywanie…</span>
+          <button type="button" class="btn" id="nt-odswiez">Odśwież teraz</button>
+        </div>
+      </header>
+
+      <div class="nt-quotes" id="nt-quotes"></div>
+
+      <div class="nt-main">
+        <section class="nt-chartbox" aria-label="Wykres notowań">
+          <div class="nt-controls">
+            <div class="seg" id="nt-zakres" role="group" aria-label="Zakres">
+              <button type="button" data-z="1M">1M</button><button type="button" data-z="3M">3M</button><button type="button" data-z="6M">6M</button><button type="button" data-z="YTD">Od początku roku</button><button type="button" data-z="1R" class="on">1R</button><button type="button" data-z="3R">3R</button><button type="button" data-z="5R">5R</button><button type="button" data-z="MAX">10R</button>
+            </div>
+            <div class="seg" id="nt-tryb" role="group" aria-label="Tryb wykresu">
+              <button type="button" data-t="kurs" class="on">Kurs Asseco (PLN)</button><button type="button" data-t="porownanie">Porównanie (100 = start)</button>
+            </div>
+          </div>
+          <div class="nt-idx" id="nt-idx" hidden>
+            <label><input type="checkbox" value="WIG20" checked> WIG20</label>
+            <label><input type="checkbox" value="WIG" checked> WIG</label>
+            <label><input type="checkbox" value="mWIG40"> mWIG40</label>
+            <label><input type="checkbox" value="sWIG80"> sWIG80</label>
+          </div>
+          <div class="nt-chart" id="nt-chart"></div>
+          <div class="nt-legend" id="nt-legend"></div>
+          <p class="as-note">Kliknij dzień na wykresie, aby zobaczyć szczegóły, komentarz i notatki. Znaczniki pod osią: <b class="mk mk-news">●</b> wiadomość, <b class="mk mk-rap">R</b> raport okresowy, <b class="mk mk-dyw">D</b> odcięcie dywidendy, <b class="mk mk-fav">★</b> ulubiony dzień, <b class="mk mk-note">✎</b> notatka.</p>
+        </section>
+
+        <aside class="nt-day" id="nt-day" aria-live="polite">
+          <p class="as-note">Wybierz dzień na wykresie.</p>
+        </aside>
+      </div>
+
+      <details class="as-det">
+        <summary>Skąd są dane i jak działa komentarz</summary>
+        <ul class="as-note">
+          <li>Kurs Asseco: Yahoo Finance (ACP.WA). Indeksy: Bankier.pl (historia do 2.01.2026) i BiznesRadar.pl (kolejne sesje). Wiadomości: lista wiadomości o spółce na Bankier.pl oraz komunikaty ESPI z kanału RSS Bankier.pl.</li>
+          <li>Dane odświeżają się codziennie o 18:30 przez Harmonogram zadań Windows, przy uruchomieniu aplikacji (jeśli są starsze niż 12 godzin) i przyciskiem „Odśwież teraz”. Wszystko, także notatki i ulubione, jest w pliku aplikacja/dane/baza.sqlite.</li>
+          <li>Komentarz dzienny tworzy reguła, nie analityk: porównuje zmianę kursu z WIG20, sprawdza obrót na tle 20 sesji i zestawia sesję z wiadomościami, raportami i dywidendą. Pokazuje zbieżności w czasie, a nie udowodnione przyczyny.</li>
+          <li>Wiadomość przypisana jest do sesji, na którą mogła wpłynąć: od 17:00 poprzedniej sesji do 17:00 danej sesji. Historia wiadomości w bazie zaczyna się od pierwszego pobrania i rośnie z każdym odświeżeniem.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section id="panel-wiadomosci" role="tabpanel" aria-labelledby="tab-wiadomosci" hidden>
+    <div class="nt">
+      <header class="nt-head">
+        <div>
+          <span class="as-eyebrow">Asseco Poland S.A. · GPW · wiadomości, komunikaty, podsumowania sesji</span>
+          <h1 class="as-title">Wiadomości i komunikaty</h1>
+        </div>
+      </header>
+      <div class="wd-filters">
+        <div class="seg" id="wd-typ" role="group" aria-label="Rodzaj wiadomości">
+          <button type="button" data-typ="najwazniejsze" class="on" title="Wiadomości o Asseco, komunikaty ESPI i podsumowania sesji">Najważniejsze</button><button type="button" data-typ="spolka">O Asseco</button><button type="button" data-typ="espi">Komunikaty ESPI</button><button type="button" data-typ="podsumowanie">Podsumowania sesji</button><button type="button" data-typ="rynek">Rynek</button><button type="button" data-typ="wszystkie">Wszystkie</button><button type="button" data-typ="ulubione">★ Ulubione</button>
+        </div>
+        <div class="wd-search">
+          <label for="wd-q" class="vh">Szukaj</label>
+          <input type="search" id="wd-q" placeholder="Szukaj w tytułach i treści, np. przejęcie, dywidenda">
+          <label for="wd-od">od</label><input type="date" id="wd-od">
+          <label for="wd-do">do</label><input type="date" id="wd-do">
+        </div>
+      </div>
+      <p class="as-note" id="wd-licznik">Wczytywanie…</p>
+      <ul class="wd-list" id="wd-lista"></ul>
+      <div class="wd-more"><button type="button" class="btn" id="wd-wiecej" hidden>Pokaż kolejne</button></div>
+      <details class="as-det">
+        <summary>Skąd są wiadomości</summary>
+        <ul class="as-note">
+          <li><b>O Asseco:</b> lista wiadomości o spółce na Bankier.pl (historia od 2006 r.) oraz wiadomości rynkowe, które wspominają Asseco.</li>
+          <li><b>Komunikaty ESPI:</b> kanał RSS Bankier.pl. Kanał pokazuje tylko 10 ostatnich komunikatów całej giełdy, więc trafiają tu raporty opublikowane niedługo przed odświeżeniem.</li>
+          <li><b>Podsumowania sesji:</b> tworzone automatycznie dla każdej sesji z notowań w bazie: indeksy, małe a duże spółki, obroty WIG20, Asseco na tle rynku, wynik WIG20 od początku roku i nagłówki dnia.</li>
+          <li><b>Rynek:</b> wiadomości giełdowe z Bankier.pl i Parkietu, zbierane od 17.11.2026 przy każdym odświeżeniu.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section id="panel-moje" role="tabpanel" aria-labelledby="tab-moje" hidden>
+    <div class="nt">
+      <header class="nt-head">
+        <div>
+          <span class="as-eyebrow">Zapisane w bazie aplikacji</span>
+          <h1 class="as-title">Moje notatki i ulubione</h1>
+        </div>
+        <p class="as-note" id="mj-licznik"></p>
+      </header>
+      <div class="mj-grid">
+        <section class="mj-col" aria-labelledby="h-notatki">
+          <div class="mj-colhead">
+            <h2 id="h-notatki">Notatki</h2>
+            <label for="mj-q" class="vh">Szukaj w notatkach</label>
+            <input type="search" id="mj-q" placeholder="Szukaj w notatkach">
+          </div>
+          <ul class="mj-list" id="mj-notatki"></ul>
+        </section>
+        <div class="mj-side">
+          <section class="mj-col" aria-labelledby="h-udni">
+            <h2 id="h-udni">Ulubione dni</h2>
+            <ul class="mj-list" id="mj-dni"></ul>
+          </section>
+          <section class="mj-col" aria-labelledby="h-uwiad">
+            <h2 id="h-uwiad">Ulubione wiadomości i komunikaty</h2>
+            <ul class="mj-list" id="mj-wiadomosci"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/static/wspolne.js"></script>
+<script src="/static/notowania.js"></script>
+<script src="/static/wiadomosci.js"></script>
+<script src="/static/moje.js"></script>
+<script>
+(function () {
+  const NAZWY = ['finanse', 'notowania', 'wiadomosci', 'moje'];
+  const tabs = Object.fromEntries(NAZWY.map((n) => [n, document.getElementById('tab-' + n)]));
+  function pokaz(nazwa) {
+    if (!tabs[nazwa]) nazwa = 'finanse';
+    Object.entries(tabs).forEach(([k, b]) => {
+      const on = k === nazwa;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById('panel-' + k).hidden = !on;
+    });
+    if (nazwa === 'finanse') dash.runAll();
+    else if (nazwa === 'notowania') window.NT && window.NT.pokaz();
+    else if (nazwa === 'wiadomosci') window.WD && window.WD.pokaz();
+    else if (nazwa === 'moje') window.MJ && window.MJ.pokaz();
+    try { history.replaceState(null, '', location.search + '#' + nazwa); } catch (e) {}
+  }
+  window.APP = { pokaz, idzDoDnia(d) { pokaz('notowania'); window.NT.idzDo(d); } };
+  NAZWY.forEach((n, i) => {
+    tabs[n].addEventListener('click', () => pokaz(n));
+    tabs[n].addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      const j = (i + (ev.key === 'ArrowRight' ? 1 : NAZWY.length - 1)) % NAZWY.length;
+      pokaz(NAZWY[j]); tabs[NAZWY[j]].focus();
+    });
+  });
+  const zb = document.getElementById('zamknij-app');
+  let potw = null;
+  zb.addEventListener('click', async () => {
+    if (!potw) {
+      zb.textContent = 'Kliknij ponownie, aby zamknąć';
+      potw = setTimeout(() => { potw = null; zb.textContent = 'Zamknij aplikację'; }, 4000);
+      return;
+    }
+    clearTimeout(potw);
+    zb.disabled = true;
+    try { await fetch('/api/zamknij', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {}
+    NAZWY.forEach((n) => { document.getElementById('panel-' + n).hidden = true; });
+    document.querySelector('.tabs').hidden = true;
+    document.getElementById('koniec').hidden = false;
+  });
+  const start = () => pokaz(location.hash.slice(1) || 'finanse');
+  fetch('/api/finanse').then((r) => r.json()).then((d) => { window.__DATA = d; start(); }).catch(start);
+  let w = window.innerWidth, t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth === w) return; w = window.innerWidth; if (!document.getElementById('panel-finanse').hidden) ['trend', 'zysk', 'bilans'].forEach((n) => dash.draw(n)); else window.NT && window.NT.rysuj(); }, 150); });
+})();
+</script>
+</body>
+</html>

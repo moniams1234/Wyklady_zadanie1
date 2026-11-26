@@ -1,0 +1,484 @@
+<meta name="dash-one-writer">
+<style>
+  .as { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .as-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .as-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; }
+  .as-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .as-lead { margin: 0; max-width: 68ch; line-height: 1.5; }
+  .as-lead b { font-variant-numeric: tabular-nums; }
+  .as-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .as-bar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .as-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .as-tile h3 { margin: 0; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+  .as-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .as-unit { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+  .as-chg .up { color: var(--color-ok); }
+  .as-chg .down { color: var(--color-bad); }
+  .as-sec { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .as-sec h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); text-wrap: balance; }
+  .as-note { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 75ch; line-height: 1.45; }
+  .as-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-xl); }
+  .as-chart { position: relative; min-height: 280px; width: 100%; }
+  .as-chart svg { display: block; overflow: visible; }
+  .as-chart .tick text, .as-chart .as-lbl { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .as-chart .domain { stroke: var(--cds-chart-axis); }
+  .as-chart .tick line { stroke: var(--cds-chart-grid); }
+  .as-chart .as-bar-r { cursor: pointer; }
+  .as-chart .as-bar-r:focus-visible { outline: 2px solid var(--color-fg); }
+  .as-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 5; }
+  .as-tip .k { color: var(--cds-text-secondary); }
+  .as-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .as-legend i.ln { height: 2px; border-radius: 0; vertical-align: 3px; }
+  .as-tw { overflow-x: auto; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .as-tw table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .as-tw th, .as-tw td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+  .as-tw th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); background: var(--color-panel); position: sticky; top: 0; }
+  .as-tw th:first-child, .as-tw td:first-child { text-align: left; position: sticky; left: 0; background: var(--color-panel); }
+  .as-tw tr.sel td { font-weight: var(--cds-font-weight-medium); }
+  .as-tw td.na { color: var(--color-fg-muted); }
+  .as-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  details.as-det summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  details.as-det[open] summary { margin-bottom: var(--cds-gap-sm); }
+  details.as-det ul { margin: 0; padding-left: 1.2em; line-height: 1.5; max-width: 75ch; }
+</style>
+
+<div class="as">
+  <header class="as-head" id="naglowek">
+    <span class="as-eyebrow">Asseco Poland S.A. · GPW: ACP · dane skonsolidowane, MSSF</span>
+    <h1 class="as-title">Wyniki kwartalne Asseco Poland</h1>
+    <p class="as-lead" data-read lang="pl">W <b data-draw="lead-q">—</b> przychody wyniosły <b data-draw="lead-rev">—</b> mln PLN, czyli <b data-draw="lead-rev-rr">—</b> rok do roku. Zysk akcjonariuszy jednostki dominującej to <b data-draw="lead-np">—</b> mln PLN (<b data-draw="lead-np-rr">—</b> r/r). Na koniec kwartału spółka miała <b data-draw="lead-cash">—</b> mln PLN gotówki netto.</p>
+  </header>
+
+  <div class="as-bar" id="wybor">
+    <label for="as-q">Kwartał na kafelkach</label>
+    <select class="dash-select" id="as-q" data-draw="qsel" aria-label="Wybierz kwartał" data-source="kwartaly"></select>
+    <span class="as-note">Możesz też kliknąć słupek na wykresie.</span>
+  </div>
+
+  <div class="as-tiles" id="kafelki">
+    <div class="as-tile" id="kafel-przychody">
+      <h3>Przychody ze sprzedaży</h3>
+      <div class="as-big" data-draw="t-przychody">—</div>
+      <span class="as-unit">mln PLN</span>
+      <div class="as-chg" data-draw="c-przychody">—</div>
+    </div>
+    <div class="as-tile" id="kafel-ebitda">
+      <h3>EBITDA</h3>
+      <div class="as-big" data-draw="t-ebitda">—</div>
+      <span class="as-unit">mln PLN · marża</span>
+      <div class="as-chg" data-draw="c-ebitda">—</div>
+    </div>
+    <div class="as-tile" id="kafel-zysk">
+      <h3>Zysk netto akcjonariuszy jedn. dominującej</h3>
+      <div class="as-big" data-draw="t-zysk">—</div>
+      <span class="as-unit">mln PLN</span>
+      <div class="as-chg" data-draw="c-zysk">—</div>
+    </div>
+    <div class="as-tile" id="kafel-gotowka">
+      <h3>Gotówka netto (gotówka − zadłużenie)</h3>
+      <div class="as-big" data-draw="t-gotowka">—</div>
+      <span class="as-unit">mln PLN, na koniec kwartału</span>
+      <div class="as-chg" data-draw="c-gotowka">—</div>
+    </div>
+  </div>
+
+  <section class="as-sec" id="trend">
+    <h2>Wybrana pozycja kwartał po kwartale</h2>
+    <div class="as-bar">
+      <label for="as-metric">Pozycja</label>
+      <select class="dash-select" id="as-metric" aria-label="Pozycja na wykresie">
+        <option value="przychody">Przychody ze sprzedaży</option>
+        <option value="ebitda">EBITDA</option>
+        <option value="ebit">Zysk operacyjny</option>
+        <option value="zysk_przed_opodatkowaniem">Zysk przed opodatkowaniem</option>
+        <option value="zysk_akcjonariusze">Zysk netto akcjonariuszy jedn. dominującej</option>
+        <option value="cfo">Przepływy z działalności operacyjnej</option>
+        <option value="fcf">Wolne przepływy pieniężne (FCF)</option>
+        <option value="dywidendy">Dywidendy wypłacone</option>
+      </select>
+    </div>
+    <div class="as-chart" data-draw="trend" data-source="kwartaly"></div>
+    <p class="as-note">mln PLN. Słupek wybranego kwartału jest wyróżniony. „brak” oznacza, że źródło nie podaje wartości za ten kwartał.</p>
+  </section>
+
+  <div class="as-grid2">
+    <section class="as-sec" id="zysk-netto">
+      <h2>Skąd zysk netto: działalność kontynuowana i sprzedaż Sapiens</h2>
+      <div class="as-legend">
+        <span><i data-draw="lg1"></i>Działalność kontynuowana</span>
+        <span><i data-draw="lg2"></i>Działalność zaniechana (Sapiens)</span>
+        <span><i class="ln" data-draw="lg3"></i>Przypada akcjonariuszom jedn. dominującej</span>
+      </div>
+      <div class="as-chart" data-draw="zysk" data-source="kwartaly"></div>
+      <p class="as-note">mln PLN. W IV kw. 2025 zysk z działalności zaniechanej obejmuje rozliczenie sprzedaży Sapiens.</p>
+    </section>
+
+    <section class="as-sec" id="gotowka">
+      <h2>Gotówka i zadłużenie finansowe</h2>
+      <div class="as-legend">
+        <span><i class="ln" data-draw="lg4"></i>Środki pieniężne</span>
+        <span><i class="ln" data-draw="lg5"></i>Zadłużenie finansowe</span>
+      </div>
+      <div class="as-chart" data-draw="bilans" data-source="kwartaly"></div>
+      <p class="as-note">mln PLN, stan na koniec kwartału. Spadek gotówki w II kw. 2026 to m.in. wypłata dywidendy (1 051 mln PLN).</p>
+    </section>
+  </div>
+
+  <section class="as-sec" id="tabela">
+    <h2>Wszystkie dane kwartalne</h2>
+    <div class="as-tw">
+      <table data-source="kwartaly" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="kwartal">Kwartał</th>
+            <th data-field="przychody">Przychody</th>
+            <th data-field="zysk_brutto_sprzedaz">Zysk brutto ze sprzedaży</th>
+            <th data-field="ebitda">EBITDA</th>
+            <th data-field="ebit">Zysk operacyjny</th>
+            <th data-field="zysk_przed_opodatkowaniem">Zysk przed opodatk.</th>
+            <th data-field="zysk_netto">Zysk netto ogółem</th>
+            <th data-field="zysk_akcjonariusze">Zysk akcjon. jedn. dom.</th>
+            <th data-field="eps">EPS (PLN)</th>
+            <th data-field="aktywa_razem">Aktywa razem</th>
+            <th data-field="gotowka">Gotówka</th>
+            <th data-field="zadluzenie">Zadłużenie</th>
+            <th data-field="kapital_dominujacy">Kapitał własny jedn. dom.</th>
+            <th data-field="cfo">CFO</th>
+            <th data-field="capex">CAPEX</th>
+            <th data-field="fcf">FCF</th>
+          </tr>
+        </thead>
+        <tbody data-draw="tabela"></tbody>
+      </table>
+    </div>
+    <p class="as-note">mln PLN, EPS w PLN. Kwartały 2025 są przekształcone (Sapiens jako działalność zaniechana), więc można je porównywać z 2026.</p>
+  </section>
+
+  <section class="as-sec" id="porownanie">
+    <h2>Zysk operacyjny raportowany a wyliczony przez serwis</h2>
+    <p class="as-note">Zysk operacyjny i EBITDA powyżej wylicza StockAnalysis według własnej definicji. Suma zysku operacyjnego za 2025 to <b data-draw="sum-sa">—</b> mln PLN, a BiznesRadar, zgodny z raportem rocznym spółki, podaje <b data-draw="sum-br">—</b> mln PLN. Kwartały 2025 w BiznesRadar pochodzą z raportów sprzed przekształcenia, więc same kwartały się różnią, ale sumy roczne przychodów są zgodne.</p>
+    <div class="as-tw">
+      <table data-source="biznesradar" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="kwartal">Kwartał</th>
+            <th data-field="przychody_tys">Przychody (tys. PLN)</th>
+            <th data-field="ebit_tys">EBIT (tys. PLN)</th>
+            <th data-field="zysk_przed_opodatkowaniem_tys">Zysk przed opodatk. (tys. PLN)</th>
+            <th data-field="cfo_tys">CFO (tys. PLN)</th>
+          </tr>
+        </thead>
+        <tbody data-draw="tabela-br"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="as-det" id="uwagi">
+    <summary>Źródła i zastrzeżenia</summary>
+    <ul class="as-note" data-read lang="pl">
+      <li>Dane pochodzą z pliku Asseco_Poland_dane_finansowe_2025-2026.xlsx, zbudowanego z serwisów StockAnalysis.com i BiznesRadar.pl (pobrane 22.11.2026). To nie są raporty spółki; kluczowe liczby warto sprawdzić na inwestor.asseco.com.</li>
+      <li>Raport za III kw. 2026 nie był opublikowany w źródłach w dniu pobrania. Ostatni dostępny kwartał to II kw. 2026 (raport z 27.08.2026).</li>
+      <li>Zmiana r/r porównuje kwartał z tym samym kwartałem roku poprzedniego. Dla kwartałów 2025 nie ma danych za 2024, więc kafelki pokazują zmianę kwartał do kwartału (k/k).</li>
+      <li>Przepływy pieniężne za III kw. 2025 nie są podane w StockAnalysis. Dywidendy „brak” oznaczają brak wartości w źródle.</li>
+      <li>Gotówka netto to środki pieniężne minus zadłużenie finansowe (kredyty, obligacje, leasing).</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  const pl = d3.formatLocale({ decimal: ',', thousands: ' ', grouping: [3], currency: ['', ' zł'] });
+  const f1 = pl.format(',.1f'), f0 = pl.format(',.0f'), f2 = pl.format(',.2f');
+  const S = window.AS = window.AS || {};
+  S.pl = pl;
+  S.num = (v, d) => v == null || isNaN(v) ? 'brak' : (d === 0 ? f0 : d === 2 ? f2 : f1)(v);
+  S.pct = (v) => v == null || isNaN(v) ? 'brak' : (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v)) + '%';
+  S.state = S.state || { q: null, metric: 'przychody' };
+  S.rows = () => { const d = dash.data('kwartaly'); return d.status === 'ok' ? d.data : null; };
+  S.selId = (rows) => S.state.q && rows.some((r) => r.id === S.state.q) ? S.state.q : rows[rows.length - 1].id;
+  S.select = (id) => { S.state.q = id; ['qsel', 'trend', 'tabela', 't-przychody', 'c-przychody', 't-ebitda', 'c-ebitda', 't-zysk', 'c-zysk', 't-gotowka', 'c-gotowka'].forEach((n) => dash.draw(n)); };
+  S.mark = (el, cls, txt, src, field, id) => {
+    const s = document.createElement('span');
+    if (cls) s.className = cls;
+    s.textContent = txt;
+    s.setAttribute('data-source', src);
+    s.setAttribute('data-field', field);
+    s.setAttribute('data-where', 'id=' + id);
+    el.appendChild(s);
+    return s;
+  };
+  S.tip = (box) => {
+    let t = box.querySelector('.as-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'as-tip'; t.hidden = true; box.appendChild(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('span'); a.className = 'k'; a.textContent = k + ': '; const b = document.createElement('b'); b.textContent = v; d.append(a, b); return d; }));
+        t.hidden = false;
+        const r = box.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top - 10;
+        const w = t.offsetWidth;
+        if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
+        t.style.left = x + 'px'; t.style.top = Math.max(0, y) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  };
+  S.fail = (el, st) => {
+    if (st === 'error') { const p = document.createElement('p'); p.className = 'as-err'; p.textContent = 'Nie udało się wczytać danych do tego elementu.'; el.replaceChildren(p); }
+    else el.replaceChildren(document.createTextNode('—'));
+  };
+})();
+</script>
+
+<script>
+dash.calc('wskazniki', {
+  title: 'Zmiany i wskaźniki kwartalne',
+  description: 'Zmiana r/r i k/k w procentach, marże oraz gotówka netto (gotówka minus zadłużenie finansowe), w mln PLN.',
+  inputs: ['kwartaly'],
+  fn: (kwartaly) => {
+    const byId = Object.fromEntries(kwartaly.map((r) => [r.id, r]));
+    const ch = (a, b) => (a == null || b == null || b === 0) ? null : Math.round((a - b) / Math.abs(b) * 1000) / 10;
+    return kwartaly.map((r, i) => {
+      const prev = kwartaly[i - 1];
+      const ya = byId[(Number(r.id.slice(0, 4)) - 1) + r.id.slice(4)];
+      const net = (x) => x && x.gotowka != null && x.zadluzenie != null ? Math.round((x.gotowka - x.zadluzenie) * 10) / 10 : null;
+      const out = { id: r.id, kwartal: r.kwartal, gotowka_netto: net(r) };
+      for (const k of ['przychody', 'ebitda', 'zysk_akcjonariusze']) {
+        out[k + '_rr'] = ya ? ch(r[k], ya[k]) : null;
+        out[k + '_kk'] = prev ? ch(r[k], prev[k]) : null;
+      }
+      out.gotowka_netto_kk = prev ? Math.round((net(r) - net(prev)) * 10) / 10 : null;
+      out.marza_ebitda = r.przychody ? Math.round(r.ebitda / r.przychody * 1000) / 10 : null;
+      return out;
+    });
+  },
+});
+dash.calc('suma_ebit_2025', {
+  title: 'Zysk operacyjny 2025: suma kwartałów w obu źródłach',
+  description: 'Suma zysku operacyjnego czterech kwartałów 2025 w mln PLN: wg StockAnalysis i wg BiznesRadar (tys. PLN / 1000).',
+  inputs: ['kwartaly', 'biznesradar'],
+  fn: (kwartaly, biznesradar) => {
+    const y = (r) => r.id.startsWith('2025');
+    const sa = kwartaly.filter(y).reduce((s, r) => s + (r.ebit || 0), 0);
+    const br = biznesradar.filter(y).reduce((s, r) => s + (r.ebit_tys || 0), 0) / 1000;
+    return [{ id: '2025', ebit_stockanalysis: Math.round(sa * 10) / 10, ebit_biznesradar: Math.round(br * 10) / 10 }];
+  },
+});
+</script>
+
+<script>
+(function () {
+  const S = window.AS;
+  const latest = (fn) => (el) => {
+    const d = dash.data('kwartaly'), w = dash.data('wskazniki');
+    if (d.status !== 'ok' || w.status !== 'ok' || !d.data.length) return S.fail(el, d.status === 'error' || w.status === 'error' ? 'error' : '');
+    const r = d.data[d.data.length - 1];
+    el.replaceChildren();
+    fn(el, r, w.data.find((x) => x.id === r.id));
+  };
+  dash.draw('lead-q', latest((el, r) => { el.textContent = r.kwartal; }));
+  dash.draw('lead-rev', latest((el, r) => S.mark(el, '', S.num(r.przychody), 'kwartaly', 'przychody', r.id)));
+  dash.draw('lead-rev-rr', latest((el, r, w) => S.mark(el, '', S.pct(w.przychody_rr), 'wskazniki', 'przychody_rr', r.id)));
+  dash.draw('lead-np', latest((el, r) => S.mark(el, '', S.num(r.zysk_akcjonariusze), 'kwartaly', 'zysk_akcjonariusze', r.id)));
+  dash.draw('lead-np-rr', latest((el, r, w) => S.mark(el, '', S.pct(w.zysk_akcjonariusze_rr), 'wskazniki', 'zysk_akcjonariusze_rr', r.id)));
+  dash.draw('lead-cash', latest((el, r, w) => S.mark(el, '', S.num(w.gotowka_netto), 'wskazniki', 'gotowka_netto', r.id)));
+
+  dash.draw('qsel', (sel) => {
+    const rows = S.rows();
+    if (!rows || !rows.length) { sel.replaceChildren(); return; }
+    sel.replaceChildren(...rows.map((r) => new Option(r.kwartal, r.id)));
+    sel.value = S.selId(rows);
+    sel.onchange = () => S.select(sel.value);
+  });
+
+  const tile = (field, opts) => (el) => {
+    const rows = S.rows();
+    if (!rows || !rows.length) return S.fail(el, dash.data('kwartaly').status);
+    const r = rows.find((x) => x.id === S.selId(rows));
+    el.replaceChildren();
+    if (opts && opts.calc) {
+      const w = dash.data('wskazniki');
+      if (w.status !== 'ok') return S.fail(el, w.status);
+      const c = w.data.find((x) => x.id === r.id);
+      S.mark(el, '', S.num(c[opts.calc]), 'wskazniki', opts.calc, r.id);
+    } else S.mark(el, '', S.num(r[field]), 'kwartaly', field, r.id);
+  };
+  const change = (key, opts) => (el) => {
+    const rows = S.rows(), w = dash.data('wskazniki');
+    if (!rows || w.status !== 'ok') return S.fail(el, w.status);
+    const id = S.selId(rows);
+    const c = w.data.find((x) => x.id === id);
+    el.replaceChildren();
+    if (opts && opts.abs) {
+      const v = c[key];
+      if (v == null) { el.textContent = 'pierwszy kwartał w danych'; return; }
+      const s = S.mark(el, v >= 0 ? 'up' : 'down', (v > 0 ? '+' : v < 0 ? '−' : '') + S.num(Math.abs(v)), 'wskazniki', key, id);
+      el.appendChild(document.createTextNode(' mln PLN k/k'));
+      return s;
+    }
+    if (opts && opts.margin) {
+      S.mark(el, '', S.num(c.marza_ebitda) + '%', 'wskazniki', 'marza_ebitda', id);
+      el.appendChild(document.createTextNode(' marży · '));
+    }
+    const useRR = c[key + '_rr'] != null;
+    const f = useRR ? key + '_rr' : key + '_kk';
+    const v = c[f];
+    if (v == null) { el.appendChild(document.createTextNode('brak porównania')); return; }
+    S.mark(el, v >= 0 ? 'up' : 'down', S.pct(v), 'wskazniki', f, id);
+    el.appendChild(document.createTextNode(useRR ? ' r/r' : ' k/k'));
+  };
+  dash.draw('t-przychody', tile('przychody'));
+  dash.draw('c-przychody', change('przychody'));
+  dash.draw('t-ebitda', tile('ebitda'));
+  dash.draw('c-ebitda', change('ebitda', { margin: true }));
+  dash.draw('t-zysk', tile('zysk_akcjonariusze'));
+  dash.draw('c-zysk', change('zysk_akcjonariusze'));
+  dash.draw('t-gotowka', tile(null, { calc: 'gotowka_netto' }));
+  dash.draw('c-gotowka', change('gotowka_netto_kk', { abs: true }));
+
+  dash.draw('sum-sa', (el) => { const c = dash.data('suma_ebit_2025'); if (c.status !== 'ok' || !c.data) return S.fail(el, c.status); el.replaceChildren(); const s = document.createElement('span'); s.textContent = S.num(c.data[0].ebit_stockanalysis, 0); s.setAttribute('data-source', 'suma_ebit_2025'); s.setAttribute('data-field', 'ebit_stockanalysis'); s.setAttribute('data-row', '0'); el.appendChild(s); });
+  dash.draw('sum-br', (el) => { const c = dash.data('suma_ebit_2025'); if (c.status !== 'ok' || !c.data) return S.fail(el, c.status); el.replaceChildren(); const s = document.createElement('span'); s.textContent = S.num(c.data[0].ebit_biznesradar, 0); s.setAttribute('data-source', 'suma_ebit_2025'); s.setAttribute('data-field', 'ebit_biznesradar'); s.setAttribute('data-row', '0'); el.appendChild(s); });
+
+  const legend = (name, i, line) => dash.draw(name, (el) => { el.style.background = line === 'muted' ? 'var(--cds-chart-muted)' : dash.colors[i]; });
+  legend('lg1', 0); legend('lg2', 1); legend('lg3', 2); legend('lg4', 0); legend('lg5', 3);
+
+  const ms = document.querySelectorAll('#as-metric');
+  ms.forEach((m) => { m.value = S.state.metric; m.addEventListener('change', () => { S.state.metric = m.value; dash.draw('trend'); }); });
+})();
+</script>
+
+<script>
+(function () {
+  const S = window.AS;
+  const LABELS = { przychody: 'Przychody ze sprzedaży', ebitda: 'EBITDA', ebit: 'Zysk operacyjny', zysk_przed_opodatkowaniem: 'Zysk przed opodatkowaniem', zysk_akcjonariusze: 'Zysk netto akcjonariuszy', cfo: 'Przepływy operacyjne', fcf: 'FCF', dywidendy: 'Dywidendy wypłacone' };
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  let played = false;
+
+  function frame(el, rows, vals, h) {
+    const W = Math.max(280, el.clientWidth);
+    const lo = Math.min(0, d3.min(vals.filter((v) => v != null)) || 0), hi = Math.max(0, d3.max(vals.filter((v) => v != null)) || 0);
+    const y = d3.scaleLinear().domain([lo, hi]).nice(5);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', h).attr('viewBox', `0 0 ${W} ${h}`).attr('role', 'img');
+    const ga = svg.append('g').call(d3.axisLeft(y).ticks(5).tickFormat((v) => S.pl.format(',.0f')(v)));
+    let mw = 0; ga.selectAll('text').each(function () { mw = Math.max(mw, this.getComputedTextLength()); });
+    ga.remove();
+    const m = { t: 18, r: 8, b: 28, l: Math.ceil(mw) + 12 };
+    y.range([h - m.b, m.t]);
+    const x = d3.scaleBand().domain(rows.map((r) => r.id)).range([m.l, W - m.r]).padding(0.28);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => S.pl.format(',.0f')(v))).call((g) => g.select('.domain').remove());
+    const narrow = x.bandwidth() < 56;
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((id) => { const r = rows.find((q) => q.id === id); return narrow ? r.id.slice(5) + ' ' + r.id.slice(2, 4) : r.kwartal; })).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    return { svg, x, y, W, m };
+  }
+
+  dash.draw('trend', (el) => {
+    const rows = S.rows();
+    if (!rows || !rows.length) return S.fail(el, dash.data('kwartaly').status);
+    el.replaceChildren();
+    const key = S.state.metric, sel = S.selId(rows);
+    const vals = rows.map((r) => r[key]);
+    const { svg, x, y } = frame(el, rows, vals, 300);
+    svg.attr('aria-label', `${LABELS[key]} w kolejnych kwartałach, mln PLN`);
+    const tip = S.tip(el);
+    const g = svg.append('g');
+    rows.forEach((r) => {
+      const v = r[key];
+      const bx = x(r.id), bw = x.bandwidth();
+      if (v == null) {
+        g.append('text').attr('class', 'as-lbl').attr('x', bx + bw / 2).attr('y', y(0) - 6).attr('text-anchor', 'middle').text('brak');
+        return;
+      }
+      const y0 = y(0), y1 = y(v);
+      const rect = g.append('rect').attr('class', 'as-bar-r').attr('x', bx).attr('width', bw).attr('rx', 2)
+        .attr('tabindex', 0).attr('aria-label', `${r.kwartal}: ${S.num(v)} mln PLN`)
+        .style('fill', r.id === sel ? dash.colors[0] : 'var(--cds-chart-muted)')
+        .on('mousemove', (ev) => tip.show(ev, [[r.kwartal, ''], [LABELS[key], S.num(v) + ' mln PLN']]))
+        .on('mouseleave', () => tip.hide())
+        .on('click', () => S.select(r.id))
+        .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); S.select(r.id); } });
+      if (reduce && !played) rect.attr('y', y0).attr('height', 0).transition().duration(500).attr('y', Math.min(y0, y1)).attr('height', Math.abs(y1 - y0));
+      else rect.attr('y', Math.min(y0, y1)).attr('height', Math.abs(y1 - y0));
+      g.append('text').attr('class', 'as-lbl').attr('x', bx + bw / 2).attr('y', v >= 0 ? y1 - 5 : y1 + 13).attr('text-anchor', 'middle')
+        .style('fill', r.id === sel ? 'var(--color-fg)' : null).text(x.bandwidth() < 40 ? S.pl.format(',.0f')(v) : S.num(v));
+    });
+    played = true;
+  });
+
+  dash.draw('zysk', (el) => {
+    const rows = S.rows();
+    if (!rows || !rows.length) return S.fail(el, dash.data('kwartaly').status);
+    el.replaceChildren();
+    const tot = rows.map((r) => (r.zysk_kontynuowana || 0) + Math.max(0, r.zysk_zaniechana || 0));
+    const { svg, x, y } = frame(el, rows, tot.concat(rows.map((r) => r.zysk_akcjonariusze)), 280);
+    svg.attr('aria-label', 'Zysk netto z działalności kontynuowanej i zaniechanej oraz zysk akcjonariuszy jednostki dominującej, mln PLN');
+    const tip = S.tip(el);
+    rows.forEach((r) => {
+      const bx = x(r.id), bw = x.bandwidth();
+      const a = r.zysk_kontynuowana || 0, b = r.zysk_zaniechana || 0;
+      const hov = (ev) => tip.show(ev, [[r.kwartal, ''], ['Kontynuowana', S.num(r.zysk_kontynuowana)], ['Zaniechana (Sapiens)', S.num(r.zysk_zaniechana)], ['Zysk netto ogółem', S.num(r.zysk_netto)], ['Akcjonariusze jedn. dom.', S.num(r.zysk_akcjonariusze)]]);
+      svg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(a)).attr('height', y(0) - y(a)).style('fill', dash.colors[0]).on('mousemove', hov).on('mouseleave', () => tip.hide());
+      if (b > 0) svg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(a + b)).attr('height', y(a) - y(a + b)).style('fill', dash.colors[1]).on('mousemove', hov).on('mouseleave', () => tip.hide());
+      svg.append('text').attr('class', 'as-lbl').attr('x', bx + bw / 2).attr('y', y(a + Math.max(0, b)) - 5).attr('text-anchor', 'middle').text(S.pl.format(',.0f')(r.zysk_netto));
+    });
+    const line = d3.line().x((r) => x(r.id) + x.bandwidth() / 2).y((r) => y(r.zysk_akcjonariusze));
+    svg.append('path').datum(rows).attr('d', line).style('fill', 'none').style('stroke', dash.colors[2]).style('stroke-width', 2);
+    svg.selectAll('circle.p').data(rows).enter().append('circle').attr('cx', (r) => x(r.id) + x.bandwidth() / 2).attr('cy', (r) => y(r.zysk_akcjonariusze)).attr('r', 3.5).style('fill', dash.colors[2]).style('stroke', 'var(--color-bg)').style('stroke-width', 1.5);
+  });
+
+  dash.draw('bilans', (el) => {
+    const rows = S.rows();
+    if (!rows || !rows.length) return S.fail(el, dash.data('kwartaly').status);
+    el.replaceChildren();
+    const { svg, x, y, W, m } = frame(el, rows, rows.map((r) => r.gotowka).concat(rows.map((r) => r.zadluzenie)), 280);
+    svg.attr('aria-label', 'Środki pieniężne i zadłużenie finansowe na koniec kwartału, mln PLN');
+    const cx = (r) => x(r.id) + x.bandwidth() / 2;
+    [['gotowka', 0, 'Środki pieniężne'], ['zadluzenie', 3, 'Zadłużenie finansowe']].forEach(([k, ci]) => {
+      svg.append('path').datum(rows).attr('d', d3.line().x(cx).y((r) => y(r[k]))).style('fill', 'none').style('stroke', dash.colors[ci]).style('stroke-width', 2);
+      svg.selectAll('circle.' + k).data(rows).enter().append('circle').attr('cx', cx).attr('cy', (r) => y(r[k])).attr('r', 3.5).style('fill', dash.colors[ci]).style('stroke', 'var(--color-bg)').style('stroke-width', 1.5);
+      const last = rows[rows.length - 1];
+      svg.append('text').attr('class', 'as-lbl').attr('x', cx(last) - 8).attr('y', y(last[k]) + (k === 'gotowka' ? 16 : -8)).attr('text-anchor', 'end').text(S.pl.format(',.0f')(last[k]));
+    });
+    const tip = S.tip(el);
+    rows.forEach((r) => {
+      svg.append('rect').attr('x', x(r.id) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', m.t).attr('height', 280 - m.t - m.b).style('fill', 'transparent')
+        .on('mousemove', (ev) => tip.show(ev, [[r.kwartal + ' (' + r.koniec_okresu + ')', ''], ['Środki pieniężne', S.num(r.gotowka)], ['Zadłużenie finansowe', S.num(r.zadluzenie)], ['Gotówka netto', S.num(r.gotowka - r.zadluzenie)]]))
+        .on('mouseleave', () => tip.hide());
+    });
+  });
+
+  const COLS = ['kwartal', 'przychody', 'zysk_brutto_sprzedaz', 'ebitda', 'ebit', 'zysk_przed_opodatkowaniem', 'zysk_netto', 'zysk_akcjonariusze', 'eps', 'aktywa_razem', 'gotowka', 'zadluzenie', 'kapital_dominujacy', 'cfo', 'capex', 'fcf'];
+  dash.draw('tabela', (tb) => {
+    const rows = S.rows();
+    tb.replaceChildren();
+    if (!rows) { if (dash.data('kwartaly').status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = COLS.length; td.className = 'as-err'; td.textContent = 'Nie udało się wczytać danych.'; } return; }
+    const sel = S.selId(rows);
+    rows.forEach((r) => {
+      const tr = tb.insertRow();
+      tr.setAttribute('data-key', r.id);
+      if (r.id === sel) tr.className = 'sel';
+      COLS.forEach((c) => {
+        const td = tr.insertCell();
+        const v = r[c];
+        if (c === 'kwartal') td.textContent = v;
+        else { td.textContent = S.num(v, c === 'eps' ? 2 : 1); if (v == null) td.className = 'na'; }
+      });
+    });
+  });
+
+  const BRC = ['kwartal', 'przychody_tys', 'ebit_tys', 'zysk_przed_opodatkowaniem_tys', 'cfo_tys'];
+  dash.draw('tabela-br', (tb) => {
+    const d = dash.data('biznesradar');
+    tb.replaceChildren();
+    if (d.status !== 'ok') { if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = BRC.length; td.className = 'as-err'; td.textContent = 'Nie udało się wczytać danych.'; } return; }
+    d.data.forEach((r) => {
+      const tr = tb.insertRow();
+      tr.setAttribute('data-key', r.id);
+      BRC.forEach((c) => { const td = tr.insertCell(); td.textContent = c === 'kwartal' ? r[c] : S.num(r[c], 0); });
+    });
+  });
+})();
+</script>

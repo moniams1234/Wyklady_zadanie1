@@ -1,0 +1,66 @@
+{
+"rows": [
+{
+"id": "2025Q1",
+"kwartal": "I kw. 2025",
+"przychody_tys": 4576900,
+"ebit_tys": 470100,
+"zysk_przed_opodatkowaniem_tys": 446900,
+"cfo_tys": 417300
+},
+{
+"id": "2025Q2",
+"kwartal": "II kw. 2025",
+"przychody_tys": 4460600,
+"ebit_tys": 458200,
+"zysk_przed_opodatkowaniem_tys": 403000,
+"cfo_tys": 382500
+},
+{
+"id": "2025Q3",
+"kwartal": "III kw. 2025",
+"przychody_tys": 3217000,
+"ebit_tys": 285000,
+"zysk_przed_opodatkowaniem_tys": 224800,
+"cfo_tys": 610500
+},
+{
+"id": "2025Q4",
+"kwartal": "IV kw. 2025",
+"przychody_tys": 4525300,
+"ebit_tys": 401700,
+"zysk_przed_opodatkowaniem_tys": 394300,
+"cfo_tys": 1470300
+},
+{
+"id": "2026Q1",
+"kwartal": "I kw. 2026",
+"przychody_tys": 4399400,
+"ebit_tys": 512600,
+"zysk_przed_opodatkowaniem_tys": 567800,
+"cfo_tys": -187300
+},
+{
+"id": "2026Q2",
+"kwartal": "II kw. 2026",
+"przychody_tys": 4851000,
+"ebit_tys": 570100,
+"zysk_przed_opodatkowaniem_tys": 556600,
+"cfo_tys": 382000
+}
+],
+"meta": [
+{
+"label": "Plik źródłowy",
+"value": "Asseco_Poland_dane_finansowe_2025-2026.xlsx"
+},
+{
+"label": "Jednostka",
+"value": "tys. PLN"
+},
+{
+"label": "Pochodzenie",
+"value": "BiznesRadar.pl, raporty finansowe ASSECO-POLAND (kwartalnie), pobrano 22.11.2026; kwartały 2025 sprzed przekształcenia"
+}
+]
+}

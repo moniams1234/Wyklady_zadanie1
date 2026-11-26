@@ -1,0 +1,7 @@
+# Prywatne dane aplikacji (notatki, ulubione) i logi
+aplikacja/dane/
+__pycache__/
+*.pyc
+
+# Instrukcje dla Claude Code - tylko lokalnie
+CLAUDE.md
